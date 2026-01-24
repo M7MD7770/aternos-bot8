@@ -94,22 +94,44 @@ export async function registerRoutes(
             username: botConfig.username,
             version: botConfig.version || undefined,
             // Basic anti-afk
-            hideErrors: true 
+            hideErrors: true,
+            onMined: (block) => { console.log(`Mined ${block.name}`) }
+          });
+
+          bot.on('login', () => {
+            console.log(`Bot ${id} logged in`);
           });
 
           bot.on('spawn', () => {
             console.log(`Bot ${id} spawned`);
+            
+            // Set simple physics to true if needed for jumping
+            bot.physics.enabled = true;
+
             // Simple anti-AFK: jump and hit every 10 seconds
-            setInterval(() => {
+            const afkInterval = setInterval(() => {
               if (bot.entity) {
                 // Jump
                 bot.setControlState('jump', true);
-                setTimeout(() => bot.setControlState('jump', false), 100);
+                setTimeout(() => {
+                  if (bot.entity) bot.setControlState('jump', false);
+                }, 100);
                 
                 // Spam hit (swing arm)
                 bot.swingArm('right');
+                
+                // Randomly look around to simulate activity
+                const yaw = (Math.random() - 0.5) * Math.PI * 2;
+                const pitch = (Math.random() - 0.5) * Math.PI;
+                bot.look(yaw, pitch);
               }
             }, 10000);
+            
+            bot.once('end', () => clearInterval(afkInterval));
+          });
+
+          bot.on('kicked', (reason) => {
+            console.log(`Bot ${id} was kicked: ${reason}`);
           });
 
           bot.on('error', (err) => {
