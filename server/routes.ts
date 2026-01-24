@@ -84,8 +84,13 @@ export async function registerRoutes(
         if (!activeBots.has(id)) {
           console.log(`Starting bot ${id}: ${botConfig.username} @ ${botConfig.serverIp}`);
           
+          // Split IP and port if provided
+          const [host, portStr] = botConfig.serverIp.split(':');
+          const port = portStr ? parseInt(portStr) : 25565;
+
           const bot = createBot({
-            host: botConfig.serverIp,
+            host: host,
+            port: port,
             username: botConfig.username,
             version: botConfig.version || undefined,
             // Basic anti-afk
@@ -94,13 +99,17 @@ export async function registerRoutes(
 
           bot.on('spawn', () => {
             console.log(`Bot ${id} spawned`);
-            // Simple anti-AFK: jump every 30 seconds
+            // Simple anti-AFK: jump and hit every 10 seconds
             setInterval(() => {
               if (bot.entity) {
+                // Jump
                 bot.setControlState('jump', true);
                 setTimeout(() => bot.setControlState('jump', false), 100);
+                
+                // Spam hit (swing arm)
+                bot.swingArm('right');
               }
-            }, 30000);
+            }, 10000);
           });
 
           bot.on('error', (err) => {
