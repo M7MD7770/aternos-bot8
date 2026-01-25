@@ -97,7 +97,7 @@ export function BotCard({ bot }: BotCardProps) {
           <Button 
             variant="ghost" 
             size="icon" 
-            className={cn("h-8 w-8 text-muted-foreground hover:text-foreground", showSettings && "bg-secondary")}
+            className={cn("h-8 w-8 text-muted-foreground hover:text-foreground opacity-100", showSettings && "bg-secondary")}
             onClick={() => setShowSettings(!showSettings)}
           >
             <Settings className="h-4 w-4" />
