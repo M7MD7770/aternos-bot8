@@ -95,13 +95,17 @@ export function BotCard({ bot }: BotCardProps) {
         
         <div className="flex items-center gap-1">
           <Button 
-            variant="secondary" 
+            variant="outline" 
             size="icon" 
             className={cn(
-              "h-8 w-8 transition-all hover:bg-primary hover:text-primary-foreground", 
-              showSettings ? "bg-primary text-primary-foreground" : "bg-secondary text-secondary-foreground"
+              "h-8 w-8 transition-all hover:bg-secondary border-border/50", 
+              showSettings ? "bg-secondary text-foreground" : "text-muted-foreground"
             )}
-            onClick={() => setShowSettings(!showSettings)}
+            onClick={(e) => {
+              e.preventDefault();
+              e.stopPropagation();
+              setShowSettings(!showSettings);
+            }}
             title="Bot Settings"
             data-testid="button-bot-settings"
           >
@@ -110,10 +114,11 @@ export function BotCard({ bot }: BotCardProps) {
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button 
-                variant="secondary" 
+                variant="outline" 
                 size="icon" 
-                className="h-8 w-8 hover:bg-primary hover:text-primary-foreground"
+                className="h-8 w-8 text-muted-foreground hover:bg-secondary border-border/50"
                 data-testid="button-bot-actions"
+                onClick={(e) => e.stopPropagation()}
               >
                 <MoreVertical className="h-4 w-4" />
               </Button>
