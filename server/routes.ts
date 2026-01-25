@@ -112,34 +112,38 @@ export async function registerRoutes(
             const afkInterval = setInterval(async () => {
               if (bot.entity) {
                 // Fetch latest settings from storage to allow live updates
-                const latestConfig = await storage.getBot(id);
-                if (!latestConfig) return;
+                try {
+                  const latestConfig = await storage.getBot(id);
+                  if (!latestConfig) return;
 
-                // Jump
-                if (latestConfig.canJump) {
-                  bot.setControlState('jump', true);
-                  setTimeout(() => {
-                    if (bot.entity) bot.setControlState('jump', false);
-                  }, 100);
-                }
-                
-                // Spam hit (swing arm)
-                if (latestConfig.canHit) {
-                  bot.swingArm('right');
-                }
-                
-                // Randomly look around to simulate activity
-                if (latestConfig.canLook) {
-                  const yaw = (Math.random() - 0.5) * Math.PI * 2;
-                  const pitch = (Math.random() - 0.5) * Math.PI;
-                  bot.look(yaw, pitch);
-                }
+                  // Jump
+                  if (latestConfig.canJump) {
+                    bot.setControlState('jump', true);
+                    setTimeout(() => {
+                      if (bot.entity) bot.setControlState('jump', false);
+                    }, 100);
+                  }
+                  
+                  // Spam hit (swing arm)
+                  if (latestConfig.canHit) {
+                    bot.swingArm('right');
+                  }
+                  
+                  // Randomly look around to simulate activity
+                  if (latestConfig.canLook) {
+                    const yaw = (Math.random() - 0.5) * Math.PI * 2;
+                    const pitch = (Math.random() - 0.5) * Math.PI;
+                    bot.look(yaw, pitch);
+                  }
 
-                // Continuous walk
-                if (latestConfig.canWalk) {
-                  bot.setControlState('forward', true);
-                } else {
-                  bot.setControlState('forward', false);
+                  // Continuous walk
+                  if (latestConfig.canWalk) {
+                    bot.setControlState('forward', true);
+                  } else {
+                    bot.setControlState('forward', false);
+                  }
+                } catch (e) {
+                  // Silent fail on interval db check
                 }
               }
             }, 10000);
@@ -148,10 +152,16 @@ export async function registerRoutes(
           });
 
           bot.on('kicked', (reason) => {
-            console.log(`Bot ${id} was kicked: ${reason}`);
+            console.log(`Bot ${id} was kicked:`, reason);
           });
 
-          bot.on('error', (err) => {
+          bot.on('error', (err: any) => {
+            // Check for the specific prismarine-chat format error that crashes the app
+            if (err.message && err.message.includes('unknown chat format code')) {
+              console.error(`Bot ${id} encountered a chat format error (ignoring to prevent crash)`);
+              return;
+            }
+            
             console.error(`Bot ${id} error:`, err);
             // Auto-reconnect on common network errors if it was supposed to be running
             if (activeBots.has(id)) {
