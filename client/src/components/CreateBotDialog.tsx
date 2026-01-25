@@ -144,12 +144,10 @@ export function CreateBotDialog() {
                 name="canJump"
                 render={({ field }) => (
                   <FormItem className="flex flex-row items-center justify-between rounded-lg">
-                    <div className="space-y-0.5">
-                      <FormLabel className="text-xs">Jumping</FormLabel>
-                    </div>
+                    <FormLabel className="text-xs">Jumping</FormLabel>
                     <FormControl>
                       <Switch
-                        checked={field.value}
+                        checked={field.value ?? true}
                         onCheckedChange={field.onChange}
                       />
                     </FormControl>
@@ -161,12 +159,10 @@ export function CreateBotDialog() {
                 name="canHit"
                 render={({ field }) => (
                   <FormItem className="flex flex-row items-center justify-between rounded-lg">
-                    <div className="space-y-0.5">
-                      <FormLabel className="text-xs">Hitting</FormLabel>
-                    </div>
+                    <FormLabel className="text-xs">Hitting</FormLabel>
                     <FormControl>
                       <Switch
-                        checked={field.value}
+                        checked={field.value ?? true}
                         onCheckedChange={field.onChange}
                       />
                     </FormControl>
@@ -178,12 +174,10 @@ export function CreateBotDialog() {
                 name="canLook"
                 render={({ field }) => (
                   <FormItem className="flex flex-row items-center justify-between rounded-lg">
-                    <div className="space-y-0.5">
-                      <FormLabel className="text-xs">Looking Around</FormLabel>
-                    </div>
+                    <FormLabel className="text-xs">Looking Around</FormLabel>
                     <FormControl>
                       <Switch
-                        checked={field.value}
+                        checked={field.value ?? true}
                         onCheckedChange={field.onChange}
                       />
                     </FormControl>

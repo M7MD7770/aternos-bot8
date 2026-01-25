@@ -54,7 +54,7 @@ export function BotCard({ bot }: BotCardProps) {
         toast({
           title: newState ? "Bot Started" : "Bot Stopped",
           description: newState ? "Connecting to server..." : "Disconnected from server.",
-          variant: newState ? "default" : "secondary",
+          variant: newState ? "default" : "destructive",
         });
       },
     });
@@ -124,7 +124,7 @@ export function BotCard({ bot }: BotCardProps) {
             <Label htmlFor={`jump-${bot.id}`} className="text-xs font-medium cursor-pointer">Jumping</Label>
             <Switch 
               id={`jump-${bot.id}`} 
-              checked={bot.canJump} 
+              checked={bot.canJump ?? false} 
               onCheckedChange={(val) => handleSettingChange('canJump', val)}
             />
           </div>
@@ -132,7 +132,7 @@ export function BotCard({ bot }: BotCardProps) {
             <Label htmlFor={`hit-${bot.id}`} className="text-xs font-medium cursor-pointer">Hitting</Label>
             <Switch 
               id={`hit-${bot.id}`} 
-              checked={bot.canHit} 
+              checked={bot.canHit ?? false} 
               onCheckedChange={(val) => handleSettingChange('canHit', val)}
             />
           </div>
@@ -140,7 +140,7 @@ export function BotCard({ bot }: BotCardProps) {
             <Label htmlFor={`look-${bot.id}`} className="text-xs font-medium cursor-pointer">Looking Around</Label>
             <Switch 
               id={`look-${bot.id}`} 
-              checked={bot.canLook} 
+              checked={bot.canLook ?? false} 
               onCheckedChange={(val) => handleSettingChange('canLook', val)}
             />
           </div>
