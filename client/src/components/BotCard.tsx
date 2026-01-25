@@ -65,12 +65,12 @@ export function BotCard({ bot }: BotCardProps) {
     <div className="group relative overflow-hidden rounded-2xl border border-border/50 bg-card/40 p-5 transition-all duration-300 hover:border-primary/40 hover:bg-card/60">
       {/* Background decoration */}
       <div className={cn(
-        "absolute -right-8 -top-8 h-32 w-32 rounded-full blur-[80px] opacity-10 transition-colors duration-500",
+        "absolute -right-8 -top-8 h-32 w-32 rounded-full blur-[80px] opacity-10 transition-colors duration-500 pointer-events-none",
         bot.isRunning ? "bg-green-500" : "bg-red-500"
       )} />
 
       {/* Header section with icon and main buttons */}
-      <div className="flex items-start justify-between mb-4">
+      <div className="relative z-10 flex items-start justify-between mb-4">
         <div className="flex items-center gap-3">
           <div className={cn(
             "flex h-12 w-12 items-center justify-center rounded-xl border transition-all duration-300",
@@ -96,7 +96,7 @@ export function BotCard({ bot }: BotCardProps) {
             variant="ghost" 
             size="icon" 
             className={cn(
-              "h-8 w-8 rounded-lg transition-all", 
+              "h-8 w-8 rounded-lg transition-all z-20", 
               showSettings ? "bg-primary/20 text-primary hover:bg-primary/30" : "hover:bg-secondary"
             )}
             onClick={(e) => {
@@ -110,7 +110,7 @@ export function BotCard({ bot }: BotCardProps) {
           <Button 
             variant="ghost" 
             size="icon" 
-            className="h-8 w-8 rounded-lg text-destructive/70 hover:bg-destructive/10 hover:text-destructive"
+            className="h-8 w-8 rounded-lg text-destructive/70 hover:bg-destructive/10 hover:text-destructive z-20"
             onClick={handleDelete}
           >
             <Trash2 className="h-4 w-4" />
@@ -118,7 +118,7 @@ export function BotCard({ bot }: BotCardProps) {
         </div>
       </div>
 
-      <div className="relative min-h-[140px] flex flex-col justify-between">
+      <div className="relative z-10 min-h-[140px] flex flex-col justify-between">
         {showSettings ? (
           <div className="space-y-2 animate-in fade-in zoom-in-95 duration-200">
             <div className="text-[10px] font-bold uppercase tracking-widest text-primary/70 mb-2 px-1">
