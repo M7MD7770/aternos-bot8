@@ -62,153 +62,143 @@ export function BotCard({ bot }: BotCardProps) {
   };
 
   return (
-    <div className="relative overflow-hidden rounded-2xl border-2 border-border/50 bg-[#0a0c10] p-6 shadow-xl transition-all duration-300 hover:border-primary/50">
+    <div className="group relative overflow-hidden rounded-2xl border border-border/50 bg-card/40 p-5 transition-all duration-300 hover:border-primary/40 hover:bg-card/60">
       {/* Background decoration */}
       <div className={cn(
-        "absolute -right-8 -top-8 h-32 w-32 rounded-full blur-[80px] opacity-20 transition-colors duration-500",
+        "absolute -right-8 -top-8 h-32 w-32 rounded-full blur-[80px] opacity-10 transition-colors duration-500",
         bot.isRunning ? "bg-green-500" : "bg-red-500"
       )} />
 
-      {/* Action Buttons Overlay - HIGH Z-INDEX */}
-      <div className="absolute top-4 right-4 z-50 flex items-center gap-2">
-        <Button 
-          variant="secondary" 
-          size="icon" 
-          className={cn(
-            "h-10 w-10 rounded-xl border-2 border-border shadow-lg transition-all active:scale-95",
-            showSettings ? "bg-primary text-primary-foreground border-primary" : "bg-card text-foreground"
-          )}
-          onClick={(e) => {
-            e.preventDefault();
-            e.stopPropagation();
-            setShowSettings(!showSettings);
-          }}
-          title="Bot Settings"
-        >
-          {showSettings ? <X className="h-5 w-5" /> : <Settings className="h-5 w-5" />}
-        </Button>
-        <Button 
-          variant="destructive" 
-          size="icon" 
-          className="h-10 w-10 rounded-xl border-2 border-destructive/50 shadow-lg transition-all active:scale-95 bg-red-500/10 text-red-500 hover:bg-red-500 hover:text-white"
-          onClick={handleDelete}
-          title="Delete Bot"
-        >
-          <Trash2 className="h-5 w-5" />
-        </Button>
+      {/* Header section with icon and main buttons */}
+      <div className="flex items-start justify-between mb-4">
+        <div className="flex items-center gap-3">
+          <div className={cn(
+            "flex h-12 w-12 items-center justify-center rounded-xl border transition-all duration-300",
+            bot.isRunning 
+              ? "bg-green-500/10 border-green-500/20 text-green-500" 
+              : "bg-red-500/10 border-red-500/20 text-red-500"
+          )}>
+            <Box className="h-6 w-6" />
+          </div>
+          <div className="space-y-1">
+            <h3 className="font-display text-base font-bold leading-none tracking-tight">
+              {bot.username}
+            </h3>
+            <div className="flex items-center text-[10px] font-mono text-muted-foreground bg-secondary/30 px-1.5 py-0.5 rounded border border-border/20">
+              <Server className="mr-1 h-2.5 w-2.5" />
+              {bot.serverIp}
+            </div>
+          </div>
+        </div>
+
+        <div className="flex items-center gap-1.5">
+          <Button 
+            variant="ghost" 
+            size="icon" 
+            className={cn(
+              "h-8 w-8 rounded-lg transition-all", 
+              showSettings ? "bg-primary/20 text-primary hover:bg-primary/30" : "hover:bg-secondary"
+            )}
+            onClick={(e) => {
+              e.preventDefault();
+              e.stopPropagation();
+              setShowSettings(!showSettings);
+            }}
+          >
+            {showSettings ? <X className="h-4 w-4" /> : <Settings className="h-4 w-4" />}
+          </Button>
+          <Button 
+            variant="ghost" 
+            size="icon" 
+            className="h-8 w-8 rounded-lg text-destructive/70 hover:bg-destructive/10 hover:text-destructive"
+            onClick={handleDelete}
+          >
+            <Trash2 className="h-4 w-4" />
+          </Button>
+        </div>
       </div>
 
-      <div className="flex items-center gap-4 mb-6">
-        <div className={cn(
-          "flex h-14 w-14 items-center justify-center rounded-2xl border-2 transition-all duration-300",
-          bot.isRunning 
-            ? "bg-green-500/10 border-green-500/30 text-green-500 shadow-[0_0_20px_rgba(34,197,94,0.1)]" 
-            : "bg-red-500/10 border-red-500/30 text-red-500 shadow-[0_0_20px_rgba(239,68,68,0.1)]"
-        )}>
-          <Box className="h-7 w-7" />
-        </div>
-        <div className="pr-20"> {/* Avoid overlap with absolute buttons */}
-          <h3 className="font-display text-xl font-bold tracking-tight text-white">
-            {bot.username}
-          </h3>
-          <p className="mt-1 flex items-center text-xs font-mono text-muted-foreground bg-secondary/30 px-2 py-0.5 rounded-md w-fit">
-            <Server className="mr-1.5 h-3 w-3" />
-            {bot.serverIp}
-          </p>
-        </div>
-      </div>
-
-      <div className="relative min-h-[160px]">
+      <div className="relative min-h-[140px] flex flex-col justify-between">
         {showSettings ? (
-          <div className="space-y-4 rounded-xl bg-secondary/20 p-5 border-2 border-border/30 animate-in fade-in zoom-in-95 duration-200">
-            <h4 className="text-xs font-bold uppercase tracking-widest text-primary mb-2 flex items-center gap-2">
-              <Activity className="h-3 w-3" />
-              Behavior Rules
-            </h4>
-            <div className="grid gap-3">
+          <div className="space-y-2 animate-in fade-in zoom-in-95 duration-200">
+            <div className="text-[10px] font-bold uppercase tracking-widest text-primary/70 mb-2 px-1">
+              Behavior Settings
+            </div>
+            <div className="grid gap-1.5">
               {[
-                { id: 'canJump', label: 'Auto Jump', color: 'bg-blue-500' },
-                { id: 'canHit', label: 'Auto Attack', color: 'bg-orange-500' },
-                { id: 'canLook', label: 'Natural Look', color: 'bg-purple-500' }
+                { id: 'canJump', label: 'Auto Jump' },
+                { id: 'canHit', label: 'Auto Attack' },
+                { id: 'canLook', label: 'Natural Look' }
               ].map((setting) => (
-                <div key={setting.id} className="flex items-center justify-between group p-2 rounded-lg hover:bg-white/5 transition-colors">
-                  <div className="flex items-center gap-3">
-                    <div className={cn("h-1.5 w-1.5 rounded-full", setting.color)} />
-                    <Label htmlFor={`${setting.id}-${bot.id}`} className="text-sm font-semibold cursor-pointer text-gray-200">
-                      {setting.label}
-                    </Label>
-                  </div>
+                <div key={setting.id} className="flex items-center justify-between p-2 rounded-lg bg-secondary/20 border border-border/20">
+                  <Label htmlFor={`${setting.id}-${bot.id}`} className="text-xs font-medium cursor-pointer">
+                    {setting.label}
+                  </Label>
                   <Switch 
                     id={`${setting.id}-${bot.id}`} 
                     checked={bot[setting.id as keyof Bot] as boolean ?? false} 
                     onCheckedChange={(val) => handleSettingChange(setting.id as keyof Bot, val)}
-                    className="data-[state=checked]:bg-primary"
+                    className="scale-75 origin-right"
                   />
                 </div>
               ))}
             </div>
           </div>
         ) : (
-          <div className="space-y-6 animate-in fade-in slide-in-from-bottom-2 duration-300">
-            <div className="grid grid-cols-2 gap-4">
-              <div className="rounded-xl border border-border/50 bg-white/5 p-3">
-                <div className="flex items-center text-[10px] font-bold uppercase tracking-tighter text-muted-foreground mb-1">
-                  <Activity className="mr-1 h-3 w-3" /> Status
+          <>
+            <div className="grid grid-cols-2 gap-3 mb-4">
+              <div className="rounded-xl border border-border/30 bg-white/5 p-2.5">
+                <div className="flex items-center text-[9px] font-bold uppercase tracking-tight text-muted-foreground mb-1">
+                  <Activity className="mr-1 h-2.5 w-2.5" /> Status
                 </div>
-                <div className="flex items-center gap-2">
-                  <div className="flex h-2 w-2 relative">
+                <div className="flex items-center gap-1.5">
+                  <div className="flex h-1.5 w-1.5 relative">
                     <span className={cn("absolute inset-0 rounded-full opacity-75", bot.isRunning ? "animate-ping bg-green-500" : "bg-red-500")} />
-                    <span className={cn("relative inline-flex h-2 w-2 rounded-full", bot.isRunning ? "bg-green-500" : "bg-red-500")} />
+                    <span className={cn("relative inline-flex h-1.5 w-1.5 rounded-full", bot.isRunning ? "bg-green-500" : "bg-red-500")} />
                   </div>
-                  <span className={cn("text-sm font-bold", bot.isRunning ? "text-green-400" : "text-red-400")}>
+                  <span className={cn("text-xs font-bold", bot.isRunning ? "text-green-500" : "text-red-500")}>
                     {bot.isRunning ? "ONLINE" : "OFFLINE"}
                   </span>
                 </div>
               </div>
-              <div className="rounded-xl border border-border/50 bg-white/5 p-3">
-                <div className="flex items-center text-[10px] font-bold uppercase tracking-tighter text-muted-foreground mb-1">
-                  <Clock className="mr-1 h-3 w-3" /> Added
+              <div className="rounded-xl border border-border/30 bg-white/5 p-2.5">
+                <div className="flex items-center text-[9px] font-bold uppercase tracking-tight text-muted-foreground mb-1">
+                  <Clock className="mr-1 h-2.5 w-2.5" /> Added
                 </div>
-                <span className="text-sm font-bold text-gray-200">
-                  {bot.createdAt ? format(new Date(bot.createdAt), "MMM d") : "N/A"}
+                <span className="text-xs font-bold">
+                  {bot.createdAt ? format(new Date(bot.createdAt), "MMM d, yyyy") : "N/A"}
                 </span>
               </div>
             </div>
 
-            <div className="flex items-center justify-between pt-4 border-t border-border/30">
-              <div className="flex items-center gap-2">
-                <Badge variant="outline" className="h-7 border-2 border-border/50 bg-[#161b22] px-3 font-mono text-[10px] font-bold text-primary">
-                  {bot.version || "v1.21"}
-                </Badge>
-                {bot.isRunning && (
-                  <Badge className="h-7 bg-green-500/10 text-green-500 border-green-500/20 text-[10px] font-bold">
-                    ACTIVE
-                  </Badge>
-                )}
-              </div>
+            <div className="flex items-center justify-between pt-4 border-t border-border/20">
+              <Badge variant="outline" className="h-6 border-border/50 bg-secondary/30 px-2 font-mono text-[9px] font-bold text-muted-foreground">
+                {bot.version || "v1.21"}
+              </Badge>
 
               <Button
                 onClick={handleToggle}
                 disabled={toggleBot.isPending}
+                size="sm"
                 className={cn(
-                  "h-11 min-w-[120px] rounded-xl font-bold tracking-tight transition-all active:scale-95",
+                  "h-9 min-w-[90px] rounded-lg font-bold transition-all active:scale-95",
                   bot.isRunning 
-                    ? "bg-red-500/20 text-red-400 border-2 border-red-500/40 hover:bg-red-500 hover:text-white" 
-                    : "bg-primary text-primary-foreground shadow-[0_4px_15px_rgba(var(--primary),0.3)] hover:shadow-[0_8px_25px_rgba(var(--primary),0.4)]"
+                    ? "bg-red-500/10 text-red-500 border border-red-500/20 hover:bg-red-500 hover:text-white" 
+                    : "bg-primary text-primary-foreground shadow-lg shadow-primary/20 hover:shadow-primary/30"
                 )}
               >
                 {toggleBot.isPending ? (
-                  <div className="h-5 w-5 animate-spin rounded-full border-2 border-current border-t-transparent" />
+                  <div className="h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent" />
                 ) : (
-                  <div className="flex items-center gap-2">
-                    <Power className="h-4 w-4" />
-                    <span>{bot.isRunning ? "STOP BOT" : "START BOT"}</span>
-                    <ChevronRight className="h-4 w-4 opacity-50" />
+                  <div className="flex items-center gap-1.5">
+                    <Power className="h-3.5 w-3.5" />
+                    <span>{bot.isRunning ? "STOP" : "START"}</span>
+                    <ChevronRight className="h-3.5 w-3.5 opacity-50" />
                   </div>
                 )}
               </Button>
             </div>
-          </div>
+          </>
         )}
       </div>
     </div>
