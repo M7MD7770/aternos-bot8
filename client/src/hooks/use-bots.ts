@@ -99,3 +99,34 @@ export function useToggleBot() {
     },
   });
 }
+
+// PATCH /api/bots/:id/settings
+export function useUpdateBotSettings() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ id, settings }: { id: number; settings: Partial<BotSettings> }) => {
+      const url = buildUrl(api.bots.updateSettings.path, { id });
+      const res = await fetch(url, {
+        method: api.bots.updateSettings.method,
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(settings),
+        credentials: "include",
+      });
+
+      if (!res.ok) {
+        if (res.status === 404) throw new Error("Bot not found");
+        throw new Error("Failed to update bot settings");
+      }
+      return api.bots.updateSettings.responses[200].parse(await res.json());
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: [api.bots.list.path] });
+    },
+  });
+}
+
+type BotSettings = {
+  canJump?: boolean;
+  canHit?: boolean;
+  canLook?: boolean;
+};

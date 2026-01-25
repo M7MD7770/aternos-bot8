@@ -13,6 +13,7 @@ export interface IStorage {
   createBot(bot: InsertBot): Promise<Bot>;
   deleteBot(id: number): Promise<void>;
   updateBotStatus(id: number, isRunning: boolean): Promise<Bot>;
+  updateBotSettings(id: number, settings: Partial<Bot>): Promise<Bot>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -38,6 +39,15 @@ export class DatabaseStorage implements IStorage {
     const [bot] = await db
       .update(bots)
       .set({ isRunning })
+      .where(eq(bots.id, id))
+      .returning();
+    return bot;
+  }
+
+  async updateBotSettings(id: number, settings: Partial<Bot>): Promise<Bot> {
+    const [bot] = await db
+      .update(bots)
+      .set(settings)
       .where(eq(bots.id, id))
       .returning();
     return bot;

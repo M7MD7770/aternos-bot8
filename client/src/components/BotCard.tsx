@@ -1,4 +1,4 @@
-import { Bot, useDeleteBot, useToggleBot } from "@/hooks/use-bots";
+import { Bot, useDeleteBot, useToggleBot, useUpdateBotSettings } from "@/hooks/use-bots";
 import { format } from "date-fns";
 import { 
   Server, 
@@ -7,7 +7,10 @@ import {
   Clock, 
   Box, 
   MoreVertical,
-  Activity
+  Activity,
+  Settings,
+  ChevronUp,
+  ChevronDown
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import {
@@ -19,6 +22,9 @@ import {
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
+import { useState } from "react";
+import { Switch } from "@/components/ui/switch";
+import { Label } from "@/components/ui/label";
 
 interface BotCardProps {
   bot: Bot;
@@ -28,6 +34,8 @@ export function BotCard({ bot }: BotCardProps) {
   const { toast } = useToast();
   const deleteBot = useDeleteBot();
   const toggleBot = useToggleBot();
+  const updateSettings = useUpdateBotSettings();
+  const [showSettings, setShowSettings] = useState(false);
 
   const handleDelete = () => {
     if (confirm("Are you sure you want to delete this bot?")) {
@@ -50,6 +58,10 @@ export function BotCard({ bot }: BotCardProps) {
         });
       },
     });
+  };
+
+  const handleSettingChange = (setting: keyof Bot, value: boolean) => {
+    updateSettings.mutate({ id: bot.id, settings: { [setting]: value } });
   };
 
   return (
@@ -81,20 +93,59 @@ export function BotCard({ bot }: BotCardProps) {
           </div>
         </div>
         
-        <DropdownMenu>
-          <DropdownMenuTrigger asChild>
-            <Button variant="ghost" size="icon" className="h-8 w-8 text-muted-foreground hover:text-foreground">
-              <MoreVertical className="h-4 w-4" />
-            </Button>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="end" className="w-40 rounded-xl">
-            <DropdownMenuItem onClick={handleDelete} className="text-destructive focus:text-destructive cursor-pointer">
-              <Trash2 className="mr-2 h-4 w-4" />
-              Delete
-            </DropdownMenuItem>
-          </DropdownMenuContent>
-        </DropdownMenu>
+        <div className="flex items-center gap-1">
+          <Button 
+            variant="ghost" 
+            size="icon" 
+            className={cn("h-8 w-8 text-muted-foreground hover:text-foreground", showSettings && "bg-secondary")}
+            onClick={() => setShowSettings(!showSettings)}
+          >
+            <Settings className="h-4 w-4" />
+          </Button>
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button variant="ghost" size="icon" className="h-8 w-8 text-muted-foreground hover:text-foreground">
+                <MoreVertical className="h-4 w-4" />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="w-40 rounded-xl">
+              <DropdownMenuItem onClick={handleDelete} className="text-destructive focus:text-destructive cursor-pointer">
+                <Trash2 className="mr-2 h-4 w-4" />
+                Delete
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+        </div>
       </div>
+
+      {showSettings && (
+        <div className="mt-4 space-y-3 rounded-xl bg-secondary/30 p-4 border border-border/50 animate-in slide-in-from-top-2 duration-200">
+          <div className="flex items-center justify-between">
+            <Label htmlFor={`jump-${bot.id}`} className="text-xs font-medium cursor-pointer">Jumping</Label>
+            <Switch 
+              id={`jump-${bot.id}`} 
+              checked={bot.canJump} 
+              onCheckedChange={(val) => handleSettingChange('canJump', val)}
+            />
+          </div>
+          <div className="flex items-center justify-between">
+            <Label htmlFor={`hit-${bot.id}`} className="text-xs font-medium cursor-pointer">Hitting</Label>
+            <Switch 
+              id={`hit-${bot.id}`} 
+              checked={bot.canHit} 
+              onCheckedChange={(val) => handleSettingChange('canHit', val)}
+            />
+          </div>
+          <div className="flex items-center justify-between">
+            <Label htmlFor={`look-${bot.id}`} className="text-xs font-medium cursor-pointer">Looking Around</Label>
+            <Switch 
+              id={`look-${bot.id}`} 
+              checked={bot.canLook} 
+              onCheckedChange={(val) => handleSettingChange('canLook', val)}
+            />
+          </div>
+        </div>
+      )}
 
       <div className="mt-6 flex items-center justify-between">
         <div className="flex flex-col gap-1.5">

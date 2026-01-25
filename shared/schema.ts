@@ -9,6 +9,9 @@ export const bots = pgTable("bots", {
   username: text("username").notNull(),
   version: text("version"),
   isRunning: boolean("is_running").default(false),
+  canJump: boolean("can_jump").default(true),
+  canHit: boolean("can_hit").default(true),
+  canLook: boolean("can_look").default(true),
   createdAt: timestamp("created_at").defaultNow(),
 });
 

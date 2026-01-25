@@ -109,21 +109,31 @@ export async function registerRoutes(
             bot.physics.enabled = true;
 
             // Simple anti-AFK: jump and hit every 10 seconds
-            const afkInterval = setInterval(() => {
+            const afkInterval = setInterval(async () => {
               if (bot.entity) {
+                // Fetch latest settings from storage to allow live updates
+                const latestConfig = await storage.getBot(id);
+                if (!latestConfig) return;
+
                 // Jump
-                bot.setControlState('jump', true);
-                setTimeout(() => {
-                  if (bot.entity) bot.setControlState('jump', false);
-                }, 100);
+                if (latestConfig.canJump) {
+                  bot.setControlState('jump', true);
+                  setTimeout(() => {
+                    if (bot.entity) bot.setControlState('jump', false);
+                  }, 100);
+                }
                 
                 // Spam hit (swing arm)
-                bot.swingArm('right');
+                if (latestConfig.canHit) {
+                  bot.swingArm('right');
+                }
                 
                 // Randomly look around to simulate activity
-                const yaw = (Math.random() - 0.5) * Math.PI * 2;
-                const pitch = (Math.random() - 0.5) * Math.PI;
-                bot.look(yaw, pitch);
+                if (latestConfig.canLook) {
+                  const yaw = (Math.random() - 0.5) * Math.PI * 2;
+                  const pitch = (Math.random() - 0.5) * Math.PI;
+                  bot.look(yaw, pitch);
+                }
               }
             }, 10000);
             
@@ -136,7 +146,6 @@ export async function registerRoutes(
 
           bot.on('error', (err) => {
             console.error(`Bot ${id} error:`, err);
-            // Optionally update DB status if fatal
           });
 
           bot.on('end', () => {
@@ -160,6 +169,23 @@ export async function registerRoutes(
     } catch (error) {
       console.error('Failed to toggle bot:', error);
       res.status(500).json({ message: 'Failed to toggle bot status' });
+    }
+  });
+
+  app.patch(api.bots.updateSettings.path, async (req, res) => {
+    const id = Number(req.params.id);
+    try {
+      const input = api.bots.updateSettings.input.parse(req.body);
+      const updated = await storage.updateBotSettings(id, input);
+      res.json(updated);
+    } catch (err) {
+      if (err instanceof z.ZodError) {
+        return res.status(400).json({
+          message: err.errors[0].message,
+          field: err.errors[0].path.join('.'),
+        });
+      }
+      res.status(500).json({ message: 'Internal server error' });
     }
   });
 

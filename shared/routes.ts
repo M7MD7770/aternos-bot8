@@ -57,6 +57,19 @@ export const api = {
         200: z.custom<typeof bots.$inferSelect>(),
         404: errorSchemas.notFound,
       },
+    },
+    updateSettings: {
+      method: 'PATCH' as const,
+      path: '/api/bots/:id/settings',
+      input: z.object({
+        canJump: z.boolean().optional(),
+        canHit: z.boolean().optional(),
+        canLook: z.boolean().optional(),
+      }),
+      responses: {
+        200: z.custom<typeof bots.$inferSelect>(),
+        404: errorSchemas.notFound,
+      },
     }
   },
 };

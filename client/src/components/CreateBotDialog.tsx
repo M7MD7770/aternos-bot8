@@ -20,10 +20,12 @@ import {
   FormItem,
   FormLabel,
   FormMessage,
+  FormDescription,
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
+import { Switch } from "@/components/ui/switch";
 
 export function CreateBotDialog() {
   const [open, setOpen] = useState(false);
@@ -36,6 +38,9 @@ export function CreateBotDialog() {
       serverIp: "",
       username: "",
       version: "1.20.4",
+      canJump: true,
+      canHit: true,
+      canLook: true,
     },
   });
 
@@ -70,7 +75,7 @@ export function CreateBotDialog() {
           Add New Bot
         </Button>
       </DialogTrigger>
-      <DialogContent className="sm:max-w-[425px] border-border/50 bg-card/95 backdrop-blur-xl shadow-2xl rounded-2xl">
+      <DialogContent className="sm:max-w-[425px] border-border/50 bg-card/95 backdrop-blur-xl shadow-2xl rounded-2xl overflow-y-auto max-h-[90vh]">
         <DialogHeader>
           <DialogTitle className="text-2xl font-display font-bold">Add Minecraft Bot</DialogTitle>
           <DialogDescription className="text-muted-foreground">
@@ -78,7 +83,7 @@ export function CreateBotDialog() {
           </DialogDescription>
         </DialogHeader>
         <Form {...form}>
-          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6 pt-4">
+          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-5 pt-4">
             <FormField
               control={form.control}
               name="serverIp"
@@ -131,6 +136,62 @@ export function CreateBotDialog() {
                 </FormItem>
               )}
             />
+
+            <div className="space-y-4 rounded-xl border border-border/50 p-4 bg-secondary/20">
+              <h4 className="text-sm font-semibold mb-2">Behavior Settings</h4>
+              <FormField
+                control={form.control}
+                name="canJump"
+                render={({ field }) => (
+                  <FormItem className="flex flex-row items-center justify-between rounded-lg">
+                    <div className="space-y-0.5">
+                      <FormLabel className="text-xs">Jumping</FormLabel>
+                    </div>
+                    <FormControl>
+                      <Switch
+                        checked={field.value}
+                        onCheckedChange={field.onChange}
+                      />
+                    </FormControl>
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={form.control}
+                name="canHit"
+                render={({ field }) => (
+                  <FormItem className="flex flex-row items-center justify-between rounded-lg">
+                    <div className="space-y-0.5">
+                      <FormLabel className="text-xs">Hitting</FormLabel>
+                    </div>
+                    <FormControl>
+                      <Switch
+                        checked={field.value}
+                        onCheckedChange={field.onChange}
+                      />
+                    </FormControl>
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={form.control}
+                name="canLook"
+                render={({ field }) => (
+                  <FormItem className="flex flex-row items-center justify-between rounded-lg">
+                    <div className="space-y-0.5">
+                      <FormLabel className="text-xs">Looking Around</FormLabel>
+                    </div>
+                    <FormControl>
+                      <Switch
+                        checked={field.value}
+                        onCheckedChange={field.onChange}
+                      />
+                    </FormControl>
+                  </FormItem>
+                )}
+              />
+            </div>
+
             <div className="flex justify-end pt-2">
               <Button 
                 type="submit" 
