@@ -65,6 +65,7 @@ export const api = {
         canJump: z.boolean().optional(),
         canHit: z.boolean().optional(),
         canLook: z.boolean().optional(),
+        canWalk: z.boolean().optional(),
       }),
       responses: {
         200: z.custom<typeof bots.$inferSelect>(),

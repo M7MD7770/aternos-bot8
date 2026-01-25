@@ -138,7 +138,10 @@ export function BotCard({ bot }: BotCardProps) {
                   <Switch 
                     id={`${setting.id}-${bot.id}`} 
                     checked={bot[setting.id as keyof Bot] as boolean ?? false} 
-                    onCheckedChange={(val) => handleSettingChange(setting.id as keyof Bot, val)}
+                    onCheckedChange={(val) => {
+                      console.log(`Toggling ${setting.id} to ${val}`);
+                      handleSettingChange(setting.id as keyof Bot, val);
+                    }}
                     className="scale-75 origin-right"
                   />
                 </div>
