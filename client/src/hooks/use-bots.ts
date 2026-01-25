@@ -6,6 +6,11 @@ import { z } from "zod";
 export type Bot = z.infer<typeof api.bots.list.responses[200]>[number];
 export type CreateBotInput = z.infer<typeof api.bots.create.input>;
 export type UpdateBotInput = { isRunning: boolean };
+export type BotSettings = {
+  canJump?: boolean;
+  canHit?: boolean;
+  canLook?: boolean;
+};
 
 // ============================================
 // BOT HOOKS
@@ -124,9 +129,3 @@ export function useUpdateBotSettings() {
     },
   });
 }
-
-type BotSettings = {
-  canJump?: boolean;
-  canHit?: boolean;
-  canLook?: boolean;
-};
