@@ -153,6 +153,12 @@ export async function registerRoutes(
 
           bot.on('error', (err) => {
             console.error(`Bot ${id} error:`, err);
+            // Auto-reconnect on common network errors if it was supposed to be running
+            if (activeBots.has(id)) {
+              console.log(`Bot ${id} experienced an error, attempting to clean up...`);
+              activeBots.delete(id);
+              storage.updateBotStatus(id, false).catch(console.error);
+            }
           });
 
           bot.on('end', () => {

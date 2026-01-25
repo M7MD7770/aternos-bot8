@@ -91,12 +91,12 @@ export function BotCard({ bot }: BotCardProps) {
           </div>
         </div>
 
-        <div className="flex items-center gap-1">
+        <div className="flex items-center gap-0.5">
           <Button 
             variant="ghost" 
             size="icon" 
             className={cn(
-              "h-8 w-8 rounded-lg transition-all z-20", 
+              "h-8 w-8 rounded-lg transition-all z-30 relative", 
               showSettings ? "bg-primary/20 text-primary hover:bg-primary/30" : "hover:bg-secondary"
             )}
             onClick={(e) => {
@@ -110,7 +110,7 @@ export function BotCard({ bot }: BotCardProps) {
           <Button 
             variant="ghost" 
             size="icon" 
-            className="h-8 w-8 rounded-lg text-destructive/70 hover:bg-destructive/10 hover:text-destructive z-20"
+            className="h-8 w-8 rounded-lg text-destructive/70 hover:bg-destructive/10 hover:text-destructive z-30 relative"
             onClick={handleDelete}
           >
             <Trash2 className="h-4 w-4" />
