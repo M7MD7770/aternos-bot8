@@ -12,6 +12,7 @@ export const bots = pgTable("bots", {
   canJump: boolean("can_jump").default(true),
   canHit: boolean("can_hit").default(true),
   canLook: boolean("can_look").default(true),
+  canWalk: boolean("can_walk").default(false),
   createdAt: timestamp("created_at").defaultNow(),
 });
 

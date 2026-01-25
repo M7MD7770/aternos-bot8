@@ -134,6 +134,13 @@ export async function registerRoutes(
                   const pitch = (Math.random() - 0.5) * Math.PI;
                   bot.look(yaw, pitch);
                 }
+
+                // Continuous walk
+                if (latestConfig.canWalk) {
+                  bot.setControlState('forward', true);
+                } else {
+                  bot.setControlState('forward', false);
+                }
               }
             }, 10000);
             

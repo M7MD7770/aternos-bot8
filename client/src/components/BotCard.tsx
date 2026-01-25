@@ -91,7 +91,7 @@ export function BotCard({ bot }: BotCardProps) {
           </div>
         </div>
 
-        <div className="flex items-center gap-1.5">
+        <div className="flex items-center gap-1">
           <Button 
             variant="ghost" 
             size="icon" 
@@ -128,7 +128,8 @@ export function BotCard({ bot }: BotCardProps) {
               {[
                 { id: 'canJump', label: 'Auto Jump' },
                 { id: 'canHit', label: 'Auto Attack' },
-                { id: 'canLook', label: 'Natural Look' }
+                { id: 'canLook', label: 'Natural Look' },
+                { id: 'canWalk', label: 'Continuous Walk' }
               ].map((setting) => (
                 <div key={setting.id} className="flex items-center justify-between p-2 rounded-lg bg-secondary/20 border border-border/20">
                   <Label htmlFor={`${setting.id}-${bot.id}`} className="text-xs font-medium cursor-pointer">
