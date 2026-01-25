@@ -6,17 +6,11 @@ import {
   Trash2, 
   Clock, 
   Box, 
-  MoreVertical,
   Activity,
-  Settings
+  Settings,
+  X
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
@@ -63,13 +57,7 @@ export function BotCard({ bot }: BotCardProps) {
   };
 
   return (
-    <div className="group relative overflow-hidden rounded-2xl glass-card p-6 transition-all duration-300 hover:-translate-y-1">
-      {/* Background decoration */}
-      <div className={cn(
-        "absolute -right-12 -top-12 h-32 w-32 rounded-full blur-3xl transition-colors duration-500 opacity-20",
-        bot.isRunning ? "bg-green-500" : "bg-red-500"
-      )} />
-
+    <div className="group relative overflow-hidden rounded-2xl border border-border bg-card/50 p-6 transition-all duration-300 hover:border-primary/50">
       <div className="flex items-start justify-between">
         <div className="flex items-center gap-4">
           <div className={cn(
@@ -91,40 +79,30 @@ export function BotCard({ bot }: BotCardProps) {
           </div>
         </div>
         
-        <DropdownMenu>
-          <DropdownMenuTrigger asChild>
-            <Button 
-              variant="secondary" 
-              size="icon" 
-              className="h-8 w-8 hover:bg-primary hover:text-primary-foreground rounded-lg"
-              onClick={(e) => e.stopPropagation()}
-            >
-              <MoreVertical className="h-4 w-4" />
-            </Button>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="end" className="w-48 rounded-xl">
-            <DropdownMenuItem 
-              onClick={() => setShowSettings(!showSettings)} 
-              className="cursor-pointer"
-            >
-              <Settings className="mr-2 h-4 w-4" />
-              {showSettings ? "Hide Behavior" : "Configure Behavior"}
-            </DropdownMenuItem>
-            <DropdownMenuItem 
-              onClick={handleDelete} 
-              className="text-destructive focus:text-destructive cursor-pointer"
-            >
-              <Trash2 className="mr-2 h-4 w-4" />
-              Delete Bot
-            </DropdownMenuItem>
-          </DropdownMenuContent>
-        </DropdownMenu>
+        <div className="flex items-center gap-1">
+          <Button 
+            variant="ghost" 
+            size="icon" 
+            className={cn("h-8 w-8 rounded-lg", showSettings && "bg-secondary")}
+            onClick={() => setShowSettings(!showSettings)}
+          >
+            {showSettings ? <X className="h-4 w-4" /> : <Settings className="h-4 w-4" />}
+          </Button>
+          <Button 
+            variant="ghost" 
+            size="icon" 
+            className="h-8 w-8 rounded-lg text-destructive hover:bg-destructive/10"
+            onClick={handleDelete}
+          >
+            <Trash2 className="h-4 w-4" />
+          </Button>
+        </div>
       </div>
 
-      {showSettings && (
-        <div className="mt-4 space-y-3 rounded-xl bg-secondary/30 p-4 border border-border/50 animate-in slide-in-from-top-2 duration-200">
+      {showSettings ? (
+        <div className="mt-4 space-y-4 rounded-xl bg-secondary/30 p-4 border border-border/50 animate-in slide-in-from-top-2 duration-200">
           <div className="flex items-center justify-between">
-            <Label htmlFor={`jump-${bot.id}`} className="text-xs font-medium cursor-pointer">Jumping</Label>
+            <Label htmlFor={`jump-${bot.id}`} className="text-sm font-medium">Jumping</Label>
             <Switch 
               id={`jump-${bot.id}`} 
               checked={bot.canJump ?? false} 
@@ -132,7 +110,7 @@ export function BotCard({ bot }: BotCardProps) {
             />
           </div>
           <div className="flex items-center justify-between">
-            <Label htmlFor={`hit-${bot.id}`} className="text-xs font-medium cursor-pointer">Hitting</Label>
+            <Label htmlFor={`hit-${bot.id}`} className="text-sm font-medium">Hitting</Label>
             <Switch 
               id={`hit-${bot.id}`} 
               checked={bot.canHit ?? false} 
@@ -140,7 +118,7 @@ export function BotCard({ bot }: BotCardProps) {
             />
           </div>
           <div className="flex items-center justify-between">
-            <Label htmlFor={`look-${bot.id}`} className="text-xs font-medium cursor-pointer">Looking Around</Label>
+            <Label htmlFor={`look-${bot.id}`} className="text-sm font-medium">Looking Around</Label>
             <Switch 
               id={`look-${bot.id}`} 
               checked={bot.canLook ?? false} 
@@ -148,66 +126,68 @@ export function BotCard({ bot }: BotCardProps) {
             />
           </div>
         </div>
-      )}
-
-      <div className="mt-6 flex items-center justify-between">
-        <div className="flex flex-col gap-1.5">
-          <div className="flex items-center text-xs font-medium text-muted-foreground">
-            <Activity className="mr-1.5 h-3.5 w-3.5" />
-            Status
-          </div>
-          <div className="flex items-center gap-2">
-            <div className="status-dot">
-              <span className={cn(bot.isRunning ? "bg-green-500" : "bg-red-500")} />
-              <span className={cn(bot.isRunning ? "bg-green-500" : "bg-red-500")} />
+      ) : (
+        <>
+          <div className="mt-6 flex items-center justify-between">
+            <div className="flex flex-col gap-1.5">
+              <div className="flex items-center text-xs font-medium text-muted-foreground">
+                <Activity className="mr-1.5 h-3.5 w-3.5" />
+                Status
+              </div>
+              <div className="flex items-center gap-2">
+                <div className="flex h-2 w-2 relative">
+                  <span className={cn("absolute inset-0 rounded-full opacity-75", bot.isRunning ? "animate-ping bg-green-500" : "bg-red-500")} />
+                  <span className={cn("relative inline-flex h-2 w-2 rounded-full", bot.isRunning ? "bg-green-500" : "bg-red-500")} />
+                </div>
+                <span className={cn(
+                  "text-sm font-semibold",
+                  bot.isRunning ? "text-green-500" : "text-red-500"
+                )}>
+                  {bot.isRunning ? "Online" : "Offline"}
+                </span>
+              </div>
             </div>
-            <span className={cn(
-              "text-sm font-semibold",
-              bot.isRunning ? "text-green-500" : "text-red-500"
-            )}>
-              {bot.isRunning ? "Online" : "Offline"}
-            </span>
+
+            <div className="flex flex-col gap-1.5 items-end">
+              <div className="flex items-center text-xs font-medium text-muted-foreground">
+                <Clock className="mr-1.5 h-3.5 w-3.5" />
+                Added
+              </div>
+              <span className="text-sm font-medium">
+                {bot.createdAt ? format(new Date(bot.createdAt), "MMM d, yyyy") : "N/A"}
+              </span>
+            </div>
           </div>
-        </div>
 
-        <div className="flex flex-col gap-1.5 items-end">
-          <div className="flex items-center text-xs font-medium text-muted-foreground">
-            <Clock className="mr-1.5 h-3.5 w-3.5" />
-            Added
+          <div className="mt-6 flex items-center justify-between border-t border-border/50 pt-4">
+            <Badge variant="outline" className="rounded-md border-border/50 bg-secondary/30 px-2 py-1 font-mono text-xs">
+              v{bot.version || "latest"}
+            </Badge>
+
+            <Button
+              onClick={handleToggle}
+              disabled={toggleBot.isPending}
+              variant={bot.isRunning ? "destructive" : "default"}
+              size="sm"
+              className={cn(
+                "min-w-[100px] rounded-lg",
+                bot.isRunning 
+                  ? "bg-red-500/10 text-red-500 hover:bg-red-500/20 border border-red-500/20" 
+                  : "bg-primary text-primary-foreground shadow-lg shadow-primary/20 hover:shadow-primary/30"
+              )}
+            >
+              {toggleBot.isPending ? (
+                <div className="h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent" />
+              ) : (
+                <>
+                  <Power className="mr-2 h-3.5 w-3.5" />
+                  {bot.isRunning ? "Stop" : "Start"}
+                </>
+              )}
+            </Button>
           </div>
-          <span className="text-sm font-medium">
-            {bot.createdAt ? format(new Date(bot.createdAt), "MMM d, yyyy") : "N/A"}
-          </span>
-        </div>
-      </div>
-
-      <div className="mt-6 flex items-center justify-between border-t border-border/50 pt-4">
-        <Badge variant="outline" className="rounded-md border-border/50 bg-secondary/30 px-2 py-1 font-mono text-xs">
-          v{bot.version || "latest"}
-        </Badge>
-
-        <Button
-          onClick={handleToggle}
-          disabled={toggleBot.isPending}
-          variant={bot.isRunning ? "destructive" : "default"}
-          size="sm"
-          className={cn(
-            "min-w-[100px] rounded-lg transition-all",
-            bot.isRunning 
-              ? "bg-red-500/10 text-red-500 hover:bg-red-500/20 border border-red-500/20 shadow-none" 
-              : "bg-primary text-primary-foreground shadow-lg shadow-primary/20 hover:shadow-primary/30"
-          )}
-        >
-          {toggleBot.isPending ? (
-            <div className="h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent" />
-          ) : (
-            <>
-              <Power className="mr-2 h-3.5 w-3.5" />
-              {bot.isRunning ? "Stop" : "Start"}
-            </>
-          )}
-        </Button>
-      </div>
+        </>
+      )}
     </div>
   );
 }
