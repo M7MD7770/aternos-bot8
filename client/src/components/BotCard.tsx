@@ -8,9 +8,7 @@ import {
   Box, 
   MoreVertical,
   Activity,
-  Settings,
-  ChevronUp,
-  ChevronDown
+  Settings
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import {
@@ -93,42 +91,34 @@ export function BotCard({ bot }: BotCardProps) {
           </div>
         </div>
         
-        <div className="flex items-center gap-2">
-          <Button 
-            variant="secondary" 
-            size="sm" 
-            className={cn(
-              "h-8 px-3 gap-2", 
-              showSettings && "bg-primary text-primary-foreground hover:bg-primary/90"
-            )}
-            onClick={(e) => {
-              e.preventDefault();
-              e.stopPropagation();
-              setShowSettings(!showSettings);
-            }}
-          >
-            <Settings className="h-4 w-4" />
-            <span className="text-xs font-medium">Settings</span>
-          </Button>
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <Button 
-                variant="ghost" 
-                size="icon" 
-                className="h-8 w-8 hover:bg-secondary"
-                onClick={(e) => e.stopPropagation()}
-              >
-                <MoreVertical className="h-4 w-4" />
-              </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" className="w-40 rounded-xl">
-              <DropdownMenuItem onClick={handleDelete} className="text-destructive focus:text-destructive cursor-pointer">
-                <Trash2 className="mr-2 h-4 w-4" />
-                Delete
-              </DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
-        </div>
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <Button 
+              variant="secondary" 
+              size="icon" 
+              className="h-8 w-8 hover:bg-primary hover:text-primary-foreground rounded-lg"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <MoreVertical className="h-4 w-4" />
+            </Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end" className="w-48 rounded-xl">
+            <DropdownMenuItem 
+              onClick={() => setShowSettings(!showSettings)} 
+              className="cursor-pointer"
+            >
+              <Settings className="mr-2 h-4 w-4" />
+              {showSettings ? "Hide Behavior" : "Configure Behavior"}
+            </DropdownMenuItem>
+            <DropdownMenuItem 
+              onClick={handleDelete} 
+              className="text-destructive focus:text-destructive cursor-pointer"
+            >
+              <Trash2 className="mr-2 h-4 w-4" />
+              Delete Bot
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
       </div>
 
       {showSettings && (
