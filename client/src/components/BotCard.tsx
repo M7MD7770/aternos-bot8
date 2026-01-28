@@ -1,4 +1,4 @@
-import { Bot, useDeleteBot, useToggleBot, useUpdateBotSettings } from "@/hooks/use-bots";
+import { Bot, useDeleteBot, useToggleBot, useUpdateBotSettings, useCreateBot } from "@/hooks/use-bots";
 import { format } from "date-fns";
 import { 
   Server, 
@@ -12,15 +12,27 @@ import {
   Zap,
   Eye,
   Footprints,
-  Sword
+  Sword,
+  Copy,
+  MoreVertical,
+  Timer,
+  Wifi,
+  WifiOff
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 
 interface BotCardProps {
   bot: Bot;
@@ -31,11 +43,35 @@ export function BotCard({ bot }: BotCardProps) {
   const deleteBot = useDeleteBot();
   const toggleBot = useToggleBot();
   const updateSettings = useUpdateBotSettings();
+  const createBot = useCreateBot();
   const [showSettings, setShowSettings] = useState(false);
+  const [connectionTime, setConnectionTime] = useState("00:00:00");
+  const [startTime] = useState(() => bot.isRunning ? new Date() : null);
 
-  const handleDelete = (e: React.MouseEvent) => {
-    e.preventDefault();
-    e.stopPropagation();
+  useEffect(() => {
+    if (!bot.isRunning) {
+      setConnectionTime("00:00:00");
+      return;
+    }
+
+    const start = startTime || new Date();
+    const updateTimer = () => {
+      const now = new Date();
+      const diff = Math.floor((now.getTime() - start.getTime()) / 1000);
+      const hours = Math.floor(diff / 3600);
+      const minutes = Math.floor((diff % 3600) / 60);
+      const seconds = diff % 60;
+      setConnectionTime(
+        `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`
+      );
+    };
+
+    updateTimer();
+    const timer = setInterval(updateTimer, 1000);
+    return () => clearInterval(timer);
+  }, [bot.isRunning, startTime]);
+
+  const handleDelete = () => {
     if (confirm("Are you sure you want to delete this bot?")) {
       deleteBot.mutate(bot.id, {
         onSuccess: () => {
@@ -43,6 +79,22 @@ export function BotCard({ bot }: BotCardProps) {
         },
       });
     }
+  };
+
+  const handleDuplicate = () => {
+    createBot.mutate({
+      serverIp: bot.serverIp,
+      username: `${bot.username}_copy`,
+      version: bot.version || undefined,
+      canJump: bot.canJump ?? true,
+      canHit: bot.canHit ?? true,
+      canLook: bot.canLook ?? true,
+      canWalk: bot.canWalk ?? false,
+    }, {
+      onSuccess: () => {
+        toast({ title: "Bot duplicated", description: "A copy of the bot has been created." });
+      },
+    });
   };
 
   const handleToggle = (e: React.MouseEvent) => {
@@ -74,10 +126,10 @@ export function BotCard({ bot }: BotCardProps) {
   return (
     <div 
       className={cn(
-        "group relative overflow-hidden rounded-2xl border bg-gradient-to-br p-5 transition-all duration-500 card-hover neon-border",
+        "group relative overflow-hidden rounded-2xl border bg-gradient-to-br p-5 transition-all duration-500 card-hover",
         bot.isRunning 
-          ? "border-green-500/30 from-green-500/5 via-card to-card hover:border-green-500/50" 
-          : "border-white/10 from-card/80 to-card hover:border-primary/30"
+          ? "border-green-500/30 from-green-500/5 via-card to-card hover:border-green-500/50 hover:shadow-green-500/10 hover:shadow-xl" 
+          : "border-white/10 from-card/80 to-card hover:border-primary/30 hover:shadow-primary/10 hover:shadow-xl"
       )}
       data-testid={`card-bot-${bot.id}`}
     >
@@ -99,7 +151,11 @@ export function BotCard({ bot }: BotCardProps) {
             {bot.isRunning && (
               <div className="absolute inset-0 rounded-xl bg-green-500/10 animate-pulse" />
             )}
-            <Box className="h-7 w-7 relative z-10" />
+            {bot.isRunning ? (
+              <Wifi className="h-7 w-7 relative z-10" />
+            ) : (
+              <WifiOff className="h-7 w-7 relative z-10" />
+            )}
           </div>
           <div className="space-y-1.5">
             <h3 className="font-display text-lg font-bold leading-none tracking-tight" data-testid={`text-bot-username-${bot.id}`}>
@@ -112,41 +168,51 @@ export function BotCard({ bot }: BotCardProps) {
           </div>
         </div>
 
-        <div className="flex items-center gap-1">
-          <Button 
-            variant="ghost" 
-            size="icon" 
-            className={cn(
-              "h-9 w-9 rounded-xl transition-all z-30 relative", 
-              showSettings ? "bg-primary/20 text-primary hover:bg-primary/30" : "hover:bg-secondary/80"
-            )}
-            onClick={(e) => {
-              e.preventDefault();
-              e.stopPropagation();
-              setShowSettings(!showSettings);
-            }}
-            data-testid={`button-settings-${bot.id}`}
-          >
-            {showSettings ? <X className="h-4 w-4" /> : <Settings className="h-4 w-4" />}
-          </Button>
-          <Button 
-            variant="ghost" 
-            size="icon" 
-            className="h-9 w-9 rounded-xl text-destructive/70 hover:bg-destructive/10 hover:text-destructive z-30 relative"
-            onClick={handleDelete}
-            data-testid={`button-delete-${bot.id}`}
-          >
-            <Trash2 className="h-4 w-4" />
-          </Button>
-        </div>
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <Button 
+              variant="ghost" 
+              size="icon" 
+              className="h-9 w-9 rounded-xl"
+              data-testid={`button-menu-${bot.id}`}
+            >
+              <MoreVertical className="h-4 w-4" />
+            </Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end" className="w-48">
+            <DropdownMenuItem onClick={() => setShowSettings(!showSettings)}>
+              <Settings className="mr-2 h-4 w-4" />
+              {showSettings ? "Hide Settings" : "Settings"}
+            </DropdownMenuItem>
+            <DropdownMenuItem onClick={handleDuplicate}>
+              <Copy className="mr-2 h-4 w-4" />
+              Duplicate Bot
+            </DropdownMenuItem>
+            <DropdownMenuSeparator />
+            <DropdownMenuItem onClick={handleDelete} className="text-destructive focus:text-destructive">
+              <Trash2 className="mr-2 h-4 w-4" />
+              Delete Bot
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
       </div>
 
       <div className="relative z-10 min-h-[160px] flex flex-col justify-between">
         {showSettings ? (
           <div className="space-y-2 animate-fade-in">
-            <div className="text-[10px] font-bold uppercase tracking-widest text-primary mb-3 flex items-center gap-2">
-              <Settings className="w-3 h-3" />
-              Behavior Settings
+            <div className="flex items-center justify-between mb-3">
+              <div className="text-[10px] font-bold uppercase tracking-widest text-primary flex items-center gap-2">
+                <Settings className="w-3 h-3" />
+                Behavior Settings
+              </div>
+              <Button
+                variant="ghost"
+                size="icon"
+                className="h-6 w-6"
+                onClick={() => setShowSettings(false)}
+              >
+                <X className="h-3 w-3" />
+              </Button>
             </div>
             <div className="grid gap-2">
               {settingsConfig.map((setting) => (
@@ -213,12 +279,38 @@ export function BotCard({ bot }: BotCardProps) {
               </div>
               <div className="rounded-xl border border-white/5 bg-secondary/20 p-3">
                 <div className="flex items-center text-[10px] font-bold uppercase tracking-tight text-muted-foreground mb-2">
-                  <Clock className="mr-1.5 h-3 w-3" /> Created
+                  <Timer className="mr-1.5 h-3 w-3" /> Uptime
                 </div>
-                <span className="text-sm font-bold">
-                  {bot.createdAt ? format(new Date(bot.createdAt), "MMM d") : "N/A"}
+                <span className={cn(
+                  "text-sm font-bold font-mono",
+                  bot.isRunning ? "text-green-400" : "text-muted-foreground"
+                )} data-testid={`text-uptime-${bot.id}`}>
+                  {connectionTime}
                 </span>
               </div>
+            </div>
+
+            <div className="flex flex-wrap gap-1.5 mb-4">
+              {bot.canJump && (
+                <Badge variant="outline" className="text-[9px] h-5 bg-yellow-500/10 border-yellow-500/20 text-yellow-400">
+                  <Zap className="w-2.5 h-2.5 mr-1" />Jump
+                </Badge>
+              )}
+              {bot.canHit && (
+                <Badge variant="outline" className="text-[9px] h-5 bg-red-500/10 border-red-500/20 text-red-400">
+                  <Sword className="w-2.5 h-2.5 mr-1" />Attack
+                </Badge>
+              )}
+              {bot.canLook && (
+                <Badge variant="outline" className="text-[9px] h-5 bg-blue-500/10 border-blue-500/20 text-blue-400">
+                  <Eye className="w-2.5 h-2.5 mr-1" />Look
+                </Badge>
+              )}
+              {bot.canWalk && (
+                <Badge variant="outline" className="text-[9px] h-5 bg-purple-500/10 border-purple-500/20 text-purple-400">
+                  <Footprints className="w-2.5 h-2.5 mr-1" />Walk
+                </Badge>
+              )}
             </div>
 
             <div className="flex items-center justify-between pt-4 border-t border-white/5">
