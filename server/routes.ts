@@ -18,10 +18,10 @@ export async function registerRoutes(
   // Cleanup function to stop bots when server stops (dev mode restart)
   const cleanup = () => {
     console.log("Stopping all bots...");
-    for (const [id, bot] of activeBots) {
+    activeBots.forEach((bot, id) => {
       bot.quit();
       activeBots.delete(id);
-    }
+    });
   };
   
   // Handle process termination
@@ -93,9 +93,7 @@ export async function registerRoutes(
             port: port,
             username: botConfig.username,
             version: botConfig.version || undefined,
-            // Basic anti-afk
             hideErrors: true,
-            onMined: (block) => { console.log(`Mined ${block.name}`) }
           });
 
           bot.on('login', () => {
@@ -104,9 +102,6 @@ export async function registerRoutes(
 
           bot.on('spawn', () => {
             console.log(`Bot ${id} spawned`);
-            
-            // Set simple physics to true if needed for jumping
-            bot.physics.enabled = true;
 
             // Simple anti-AFK: jump and hit every 10 seconds
             const afkInterval = setInterval(async () => {
