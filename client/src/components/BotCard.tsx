@@ -9,7 +9,10 @@ import {
   Activity,
   Settings,
   X,
-  ChevronRight
+  Zap,
+  Eye,
+  Footprints,
+  Sword
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { Button } from "@/components/ui/button";
@@ -61,88 +64,122 @@ export function BotCard({ bot }: BotCardProps) {
     updateSettings.mutate({ id: bot.id, settings: { [setting]: value } });
   };
 
-  return (
-    <div className="group relative overflow-hidden rounded-2xl border border-border/50 bg-card/40 p-5 transition-all duration-300 hover:border-primary/40 hover:bg-card/60">
-      {/* Background decoration */}
-      <div className={cn(
-        "absolute -right-8 -top-8 h-32 w-32 rounded-full blur-[80px] opacity-10 transition-colors duration-500 pointer-events-none",
-        bot.isRunning ? "bg-green-500" : "bg-red-500"
-      )} />
+  const settingsConfig = [
+    { id: 'canJump', label: 'Auto Jump', icon: Zap, description: 'Jump periodically' },
+    { id: 'canHit', label: 'Auto Attack', icon: Sword, description: 'Swing arm periodically' },
+    { id: 'canLook', label: 'Look Around', icon: Eye, description: 'Random head movement' },
+    { id: 'canWalk', label: 'Walk Forward', icon: Footprints, description: 'Continuous movement' }
+  ];
 
-      {/* Header section with icon and main buttons */}
+  return (
+    <div 
+      className={cn(
+        "group relative overflow-hidden rounded-2xl border bg-gradient-to-br p-5 transition-all duration-500 card-hover neon-border",
+        bot.isRunning 
+          ? "border-green-500/30 from-green-500/5 via-card to-card hover:border-green-500/50" 
+          : "border-white/10 from-card/80 to-card hover:border-primary/30"
+      )}
+      data-testid={`card-bot-${bot.id}`}
+    >
+      <div className={cn(
+        "absolute -right-10 -top-10 h-40 w-40 rounded-full blur-[100px] opacity-20 transition-all duration-700 pointer-events-none",
+        bot.isRunning ? "bg-green-500" : "bg-primary/50"
+      )} />
+      
+      <div className="absolute top-0 left-0 right-0 h-[1px] bg-gradient-to-r from-transparent via-white/20 to-transparent" />
+
       <div className="relative z-10 flex items-start justify-between mb-4">
         <div className="flex items-center gap-3">
           <div className={cn(
-            "flex h-12 w-12 items-center justify-center rounded-xl border transition-all duration-300",
+            "relative flex h-14 w-14 items-center justify-center rounded-xl border transition-all duration-500",
             bot.isRunning 
-              ? "bg-green-500/10 border-green-500/20 text-green-500" 
-              : "bg-red-500/10 border-red-500/20 text-red-500"
+              ? "bg-gradient-to-br from-green-500/20 to-green-500/5 border-green-500/30 text-green-400" 
+              : "bg-gradient-to-br from-red-500/10 to-transparent border-red-500/20 text-red-400"
           )}>
-            <Box className="h-6 w-6" />
+            {bot.isRunning && (
+              <div className="absolute inset-0 rounded-xl bg-green-500/10 animate-pulse" />
+            )}
+            <Box className="h-7 w-7 relative z-10" />
           </div>
-          <div className="space-y-1">
-            <h3 className="font-display text-base font-bold leading-none tracking-tight">
+          <div className="space-y-1.5">
+            <h3 className="font-display text-lg font-bold leading-none tracking-tight" data-testid={`text-bot-username-${bot.id}`}>
               {bot.username}
             </h3>
-            <div className="flex items-center text-[10px] font-mono text-muted-foreground bg-secondary/30 px-1.5 py-0.5 rounded border border-border/20">
-              <Server className="mr-1 h-2.5 w-2.5" />
+            <div className="flex items-center text-[11px] font-mono text-muted-foreground bg-secondary/50 px-2 py-1 rounded-lg border border-white/5">
+              <Server className="mr-1.5 h-3 w-3" />
               {bot.serverIp}
             </div>
           </div>
         </div>
 
-        <div className="flex items-center gap-0.5">
+        <div className="flex items-center gap-1">
           <Button 
             variant="ghost" 
             size="icon" 
             className={cn(
-              "h-8 w-8 rounded-lg transition-all z-30 relative", 
-              showSettings ? "bg-primary/20 text-primary hover:bg-primary/30" : "hover:bg-secondary"
+              "h-9 w-9 rounded-xl transition-all z-30 relative", 
+              showSettings ? "bg-primary/20 text-primary hover:bg-primary/30" : "hover:bg-secondary/80"
             )}
             onClick={(e) => {
               e.preventDefault();
               e.stopPropagation();
               setShowSettings(!showSettings);
             }}
+            data-testid={`button-settings-${bot.id}`}
           >
             {showSettings ? <X className="h-4 w-4" /> : <Settings className="h-4 w-4" />}
           </Button>
           <Button 
             variant="ghost" 
             size="icon" 
-            className="h-8 w-8 rounded-lg text-destructive/70 hover:bg-destructive/10 hover:text-destructive z-30 relative"
+            className="h-9 w-9 rounded-xl text-destructive/70 hover:bg-destructive/10 hover:text-destructive z-30 relative"
             onClick={handleDelete}
+            data-testid={`button-delete-${bot.id}`}
           >
             <Trash2 className="h-4 w-4" />
           </Button>
         </div>
       </div>
 
-      <div className="relative z-10 min-h-[140px] flex flex-col justify-between">
+      <div className="relative z-10 min-h-[160px] flex flex-col justify-between">
         {showSettings ? (
-          <div className="space-y-2 animate-in fade-in zoom-in-95 duration-200">
-            <div className="text-[10px] font-bold uppercase tracking-widest text-primary/70 mb-2 px-1">
+          <div className="space-y-2 animate-fade-in">
+            <div className="text-[10px] font-bold uppercase tracking-widest text-primary mb-3 flex items-center gap-2">
+              <Settings className="w-3 h-3" />
               Behavior Settings
             </div>
-            <div className="grid gap-1.5">
-              {[
-                { id: 'canJump', label: 'Auto Jump' },
-                { id: 'canHit', label: 'Auto Attack' },
-                { id: 'canLook', label: 'Natural Look' },
-                { id: 'canWalk', label: 'Continuous Walk' }
-              ].map((setting) => (
-                <div key={setting.id} className="flex items-center justify-between p-2 rounded-lg bg-secondary/20 border border-border/20">
-                  <Label htmlFor={`${setting.id}-${bot.id}`} className="text-xs font-medium cursor-pointer">
-                    {setting.label}
-                  </Label>
+            <div className="grid gap-2">
+              {settingsConfig.map((setting) => (
+                <div 
+                  key={setting.id} 
+                  className={cn(
+                    "flex items-center justify-between p-3 rounded-xl border transition-all",
+                    bot[setting.id as keyof Bot] 
+                      ? "bg-primary/5 border-primary/20" 
+                      : "bg-secondary/30 border-white/5"
+                  )}
+                >
+                  <div className="flex items-center gap-3">
+                    <div className={cn(
+                      "p-1.5 rounded-lg",
+                      bot[setting.id as keyof Bot] 
+                        ? "bg-primary/10 text-primary" 
+                        : "bg-secondary/50 text-muted-foreground"
+                    )}>
+                      <setting.icon className="w-3.5 h-3.5" />
+                    </div>
+                    <div>
+                      <Label htmlFor={`${setting.id}-${bot.id}`} className="text-xs font-semibold cursor-pointer block">
+                        {setting.label}
+                      </Label>
+                      <span className="text-[10px] text-muted-foreground">{setting.description}</span>
+                    </div>
+                  </div>
                   <Switch 
                     id={`${setting.id}-${bot.id}`} 
                     checked={bot[setting.id as keyof Bot] as boolean ?? false} 
-                    onCheckedChange={(val) => {
-                      console.log(`Toggling ${setting.id} to ${val}`);
-                      handleSettingChange(setting.id as keyof Bot, val);
-                    }}
-                    className="scale-75 origin-right"
+                    onCheckedChange={(val) => handleSettingChange(setting.id as keyof Bot, val)}
+                    data-testid={`switch-${setting.id}-${bot.id}`}
                   />
                 </div>
               ))}
@@ -150,54 +187,66 @@ export function BotCard({ bot }: BotCardProps) {
           </div>
         ) : (
           <>
-            <div className="grid grid-cols-2 gap-3 mb-4">
-              <div className="rounded-xl border border-border/30 bg-white/5 p-2.5">
-                <div className="flex items-center text-[9px] font-bold uppercase tracking-tight text-muted-foreground mb-1">
-                  <Activity className="mr-1 h-2.5 w-2.5" /> Status
+            <div className="grid grid-cols-2 gap-3 mb-5">
+              <div className="rounded-xl border border-white/5 bg-secondary/20 p-3">
+                <div className="flex items-center text-[10px] font-bold uppercase tracking-tight text-muted-foreground mb-2">
+                  <Activity className="mr-1.5 h-3 w-3" /> Status
                 </div>
-                <div className="flex items-center gap-1.5">
-                  <div className="flex h-1.5 w-1.5 relative">
-                    <span className={cn("absolute inset-0 rounded-full opacity-75", bot.isRunning ? "animate-ping bg-green-500" : "bg-red-500")} />
-                    <span className={cn("relative inline-flex h-1.5 w-1.5 rounded-full", bot.isRunning ? "bg-green-500" : "bg-red-500")} />
+                <div className="flex items-center gap-2">
+                  <div className="relative flex h-2 w-2">
+                    <span className={cn(
+                      "absolute inset-0 rounded-full opacity-75",
+                      bot.isRunning ? "animate-ping bg-green-500" : "bg-red-500"
+                    )} />
+                    <span className={cn(
+                      "relative inline-flex h-2 w-2 rounded-full",
+                      bot.isRunning ? "bg-green-500" : "bg-red-500"
+                    )} />
                   </div>
-                  <span className={cn("text-xs font-bold", bot.isRunning ? "text-green-500" : "text-red-500")}>
+                  <span className={cn(
+                    "text-sm font-bold",
+                    bot.isRunning ? "text-green-400" : "text-red-400"
+                  )} data-testid={`text-status-${bot.id}`}>
                     {bot.isRunning ? "ONLINE" : "OFFLINE"}
                   </span>
                 </div>
               </div>
-              <div className="rounded-xl border border-border/30 bg-white/5 p-2.5">
-                <div className="flex items-center text-[9px] font-bold uppercase tracking-tight text-muted-foreground mb-1">
-                  <Clock className="mr-1 h-2.5 w-2.5" /> Added
+              <div className="rounded-xl border border-white/5 bg-secondary/20 p-3">
+                <div className="flex items-center text-[10px] font-bold uppercase tracking-tight text-muted-foreground mb-2">
+                  <Clock className="mr-1.5 h-3 w-3" /> Created
                 </div>
-                <span className="text-xs font-bold">
-                  {bot.createdAt ? format(new Date(bot.createdAt), "MMM d, yyyy") : "N/A"}
+                <span className="text-sm font-bold">
+                  {bot.createdAt ? format(new Date(bot.createdAt), "MMM d") : "N/A"}
                 </span>
               </div>
             </div>
 
-            <div className="flex items-center justify-between pt-4 border-t border-border/20">
-              <Badge variant="outline" className="h-6 border-border/50 bg-secondary/30 px-2 font-mono text-[9px] font-bold text-muted-foreground">
-                {bot.version || "v1.21"}
+            <div className="flex items-center justify-between pt-4 border-t border-white/5">
+              <Badge 
+                variant="outline" 
+                className="h-7 border-white/10 bg-secondary/30 px-2.5 font-mono text-[10px] font-bold text-muted-foreground"
+                data-testid={`badge-version-${bot.id}`}
+              >
+                MC {bot.version || "1.21"}
               </Badge>
 
               <Button
                 onClick={handleToggle}
                 disabled={toggleBot.isPending}
-                size="sm"
                 className={cn(
-                  "h-9 min-w-[90px] rounded-lg font-bold transition-all active:scale-95",
+                  "h-10 min-w-[100px] rounded-xl font-bold transition-all btn-glow",
                   bot.isRunning 
-                    ? "bg-red-500/10 text-red-500 border border-red-500/20 hover:bg-red-500 hover:text-white" 
-                    : "bg-primary text-primary-foreground shadow-lg shadow-primary/20 hover:shadow-primary/30"
+                    ? "bg-red-500/10 text-red-400 border border-red-500/30 hover:bg-red-500 hover:text-white hover:border-red-500" 
+                    : "bg-gradient-to-r from-primary to-primary/80 text-white shadow-lg shadow-primary/25 hover:shadow-xl hover:shadow-primary/40"
                 )}
+                data-testid={`button-toggle-${bot.id}`}
               >
                 {toggleBot.isPending ? (
                   <div className="h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent" />
                 ) : (
-                  <div className="flex items-center gap-1.5">
-                    <Power className="h-3.5 w-3.5" />
+                  <div className="flex items-center gap-2">
+                    <Power className="h-4 w-4" />
                     <span>{bot.isRunning ? "STOP" : "START"}</span>
-                    <ChevronRight className="h-3.5 w-3.5 opacity-50" />
                   </div>
                 )}
               </Button>
