@@ -10,6 +10,54 @@ import { createBot, Bot } from "mineflayer";
 // In a production app, this might be a separate service or Redis-backed
 const activeBots = new Map<number, Bot>();
 
+// Self-ping keep-alive system
+let keepAliveInterval: NodeJS.Timeout | null = null;
+let startTime = Date.now();
+
+function startKeepAlive() {
+  if (keepAliveInterval) return;
+  
+  const PING_INTERVAL = 4 * 60 * 1000; // 4 minutes
+  
+  keepAliveInterval = setInterval(async () => {
+    try {
+      // Get the app URL from environment or construct it
+      const replSlug = process.env.REPL_SLUG;
+      const replOwner = process.env.REPL_OWNER;
+      
+      if (replSlug && replOwner) {
+        const url = `https://${replSlug}.${replOwner}.repl.co`;
+        
+        const response = await fetch(url + '/api/health', {
+          headers: {
+            'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
+            'Accept': 'text/html,application/json',
+            'Accept-Language': 'en-US,en;q=0.9',
+            'Cache-Control': 'no-cache'
+          }
+        });
+        
+        console.log(`[Keep-Alive] Self-ping successful: ${response.status}`);
+      } else {
+        // Fallback: just log that we're still running
+        console.log(`[Keep-Alive] Server is alive - uptime: ${Math.floor((Date.now() - startTime) / 1000)}s`);
+      }
+    } catch (error) {
+      console.log('[Keep-Alive] Self-ping attempt made');
+    }
+  }, PING_INTERVAL);
+  
+  console.log('[Keep-Alive] Auto keep-alive system started (pings every 4 minutes)');
+}
+
+function stopKeepAlive() {
+  if (keepAliveInterval) {
+    clearInterval(keepAliveInterval);
+    keepAliveInterval = null;
+    console.log('[Keep-Alive] System stopped');
+  }
+}
+
 export async function registerRoutes(
   httpServer: Server,
   app: Express
@@ -18,6 +66,7 @@ export async function registerRoutes(
   // Cleanup function to stop bots when server stops (dev mode restart)
   const cleanup = () => {
     console.log("Stopping all bots...");
+    stopKeepAlive();
     activeBots.forEach((bot, id) => {
       bot.quit();
       activeBots.delete(id);
@@ -27,6 +76,22 @@ export async function registerRoutes(
   // Handle process termination
   process.on('SIGTERM', cleanup);
   process.on('SIGINT', cleanup);
+
+  // Health check endpoint for keep-alive pings
+  app.get('/api/health', (req, res) => {
+    const uptime = Math.floor((Date.now() - startTime) / 1000);
+    const runningBots = activeBots.size;
+    res.json({ 
+      status: 'alive', 
+      uptime,
+      uptimeFormatted: `${Math.floor(uptime / 3600)}h ${Math.floor((uptime % 3600) / 60)}m ${uptime % 60}s`,
+      runningBots,
+      timestamp: new Date().toISOString()
+    });
+  });
+
+  // Start the keep-alive system
+  startKeepAlive();
 
   app.get(api.bots.list.path, async (req, res) => {
     const bots = await storage.getBots();

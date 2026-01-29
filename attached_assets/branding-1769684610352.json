@@ -1,0 +1,118 @@
+{
+  "colorScheme": "light",
+  "fonts": [
+    {
+      "family": "sans-serif",
+      "count": 66
+    },
+    {
+      "family": "PPNeueMontreal",
+      "count": 60
+    },
+    {
+      "family": "PPNeueMontreal Fallback",
+      "count": 60
+    },
+    {
+      "family": "Roobert",
+      "count": 5
+    },
+    {
+      "family": "Roobert Fallback",
+      "count": 5
+    },
+    {
+      "family": "ui-sans-serif",
+      "count": 1
+    },
+    {
+      "family": "system-ui",
+      "count": 1
+    },
+    {
+      "family": "Apple Color Emoji",
+      "count": 1
+    },
+    {
+      "family": "Segoe UI Emoji",
+      "count": 1
+    },
+    {
+      "family": "Segoe UI Symbol",
+      "count": 1
+    }
+  ],
+  "colors": {
+    "primary": "#C5EBFF",
+    "accent": "#FFD5D2",
+    "background": "#FFFFFF",
+    "textPrimary": "#0D0D0D",
+    "link": "#FFD5D2"
+  },
+  "typography": {
+    "fontFamilies": {
+      "primary": "ui-sans-serif",
+      "heading": "Roobert"
+    },
+    "fontStacks": {
+      "body": [
+        "ui-sans-serif",
+        "system-ui",
+        "sans-serif",
+        "Apple Color Emoji",
+        "Segoe UI Emoji",
+        "Segoe UI Symbol",
+        "Noto Color Emoji"
+      ],
+      "heading": [
+        "Roobert",
+        "Roobert Fallback",
+        "sans-serif"
+      ],
+      "paragraph": [
+        "PPNeueMontreal",
+        "PPNeueMontreal Fallback",
+        "sans-serif"
+      ]
+    },
+    "fontSizes": {
+      "h1": "84px",
+      "h2": "64px",
+      "body": "16px"
+    }
+  },
+  "spacing": {
+    "baseUnit": 4,
+    "borderRadius": "0px"
+  },
+  "components": {},
+  "images": {
+    "logo": "File saved at: attached_assets/logo.svg",
+    "favicon": "https://render.com/icon.svg?e6fbdd2e217c0064",
+    "ogImage": "https://cdn.sanity.io/images/hvk0tap5/production/cb7ff287cdf28d8115569e91e856e9b6441bc7a6-3840x2146.png?w=1600&fit=max&auto=format"
+  },
+  "__framework_hints": [],
+  "__llm_logo_reasoning": {
+    "selectedIndex": 0,
+    "reasoning": "Strong indicators: header logo linking to homepage, header location, visible, top-left position, highest logo on page, alt exactly matches brand name \"Render\", src contains brand name \"Render\", reasonable size, SVG format. Score: 141 (clear winner by 98 points)",
+    "confidence": 0.9
+  },
+  "__llm_button_reasoning": {
+    "primary": {
+      "index": -1,
+      "text": "N/A",
+      "reasoning": "LLM failed"
+    },
+    "secondary": {
+      "index": -1,
+      "text": "N/A",
+      "reasoning": "LLM failed"
+    },
+    "confidence": 0
+  },
+  "confidence": {
+    "buttons": 0,
+    "colors": 0,
+    "overall": 0
+  }
+}
